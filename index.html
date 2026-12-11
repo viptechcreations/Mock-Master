@@ -1,0 +1,2274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mock Master — Unified Exam Test Engine</title>
+
+  <!-- PWA Manifest & Icons -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#2563EB" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX for Math Rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#EFF6FF',
+              100: '#DBEAFE',
+              200: '#BFDBFE',
+              500: '#3B82F6',
+              600: '#2563EB',
+              700: '#1D4ED8',
+              900: '#1E3A8A',
+            },
+            gold: {
+              50: '#FFFBEB',
+              100: '#FEF3C7',
+              200: '#FDE68A',
+              400: '#FBBF24',
+              500: '#F59E0B',
+              600: '#D97706',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body {
+      background-color: #F8FAFC;
+      color: #0F172A;
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+
+    /* Splash Screen Animations */
+    @keyframes splashProgress {
+      0% { width: 0%; }
+      35% { width: 45%; }
+      75% { width: 85%; }
+      100% { width: 100%; }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .animate-splash-bar {
+      animation: splashProgress 1.9s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+
+    .animate-float {
+      animation: floatSlow 2.4s ease-in-out infinite;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* KaTeX Overflow Safety */
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 4px 0;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden">
+
+  <!-- =========================================================
+       1. ANIMATED SPLASH SCREEN
+       ========================================================= -->
+  <div id="splash-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-between bg-gradient-to-br from-slate-50 via-white to-blue-50 px-6 py-10 transition-opacity duration-500">
+    <div class="h-6"></div>
+
+    <div class="flex flex-col items-center text-center max-w-sm w-full">
+      <div class="relative mb-6 animate-float">
+        <div class="w-24 h-24 rounded-3xl bg-gradient-to-br from-brand-700 to-brand-500 shadow-xl shadow-brand-600/25 flex items-center justify-center border border-white/20">
+          <svg class="w-12 h-12 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5"/>
+            <path d="M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <div class="absolute -top-2 -right-2 w-8 h-8 rounded-xl bg-gradient-to-br from-gold-500 to-gold-600 text-white flex items-center justify-center shadow-lg border-2 border-white">
+          <i data-lucide="award" class="w-4 h-4"></i>
+        </div>
+      </div>
+
+      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
+        Mock <span class="text-brand-600">Master</span>
+      </h1>
+      <p class="mt-2 text-sm sm:text-base font-medium text-slate-500">
+        Unified Exam Test Engine
+      </p>
+
+      <div class="mt-8 w-56 sm:w-64">
+        <div class="h-1.5 w-full bg-slate-200 rounded-full overflow-hidden">
+          <div class="h-full bg-gradient-to-r from-brand-600 via-brand-500 to-gold-500 rounded-full animate-splash-bar"></div>
+        </div>
+        <p id="splash-status" class="mt-2.5 text-xs font-medium text-slate-400 tracking-wide uppercase">
+          Connecting Master Repositories...
+        </p>
+      </div>
+    </div>
+
+    <div class="flex flex-col items-center gap-1">
+      <span class="text-[11px] uppercase tracking-widest text-slate-400 font-semibold">Powered by</span>
+      <span class="text-sm font-bold text-slate-700 tracking-tight flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-gold-500"></span>
+        VIP Tech Creations
+      </span>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       2. MAIN APP SHELL (DESKTOP SIDEBAR + MOBILE BOTTOM NAV)
+       ========================================================= -->
+  <div id="app-shell" class="flex-1 flex min-h-screen opacity-0 transition-opacity duration-500">
+
+    <!-- Desktop Sidebar -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-white border-r border-slate-200/80 z-30">
+      <div class="h-16 px-6 flex items-center gap-3 border-b border-slate-100">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-700 to-brand-500 text-white flex items-center justify-center shadow-md shadow-brand-600/20">
+          <i data-lucide="layers" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <span class="font-display font-extrabold text-lg text-slate-900 leading-none block">Mock <span class="text-brand-600">Master</span></span>
+          <span class="text-[11px] text-slate-400 font-medium">Live Exam Engine</span>
+        </div>
+      </div>
+
+      <nav class="flex-1 px-4 py-6 space-y-1.5">
+        <button onclick="switchTab('home')" data-nav="home" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all bg-brand-50 text-brand-700">
+          <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+          Home Dashboard
+        </button>
+        <button onclick="switchTab('sync')" data-nav="sync" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900">
+          <i data-lucide="database" class="w-5 h-5"></i>
+          Data Sync (GitHub)
+        </button>
+        <button onclick="switchTab('history')" data-nav="history" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900">
+          <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+          History & Analytics
+        </button>
+      </nav>
+
+      <!-- Sidebar Sync Status Card -->
+      <div class="p-4 border-t border-slate-100">
+        <div class="rounded-2xl bg-slate-50 p-4 border border-slate-200/70">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold text-slate-700">Live Question Bank</span>
+            <span id="sidebar-total-qs" class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-brand-100 text-brand-700">0 Qs</span>
+          </div>
+          <p class="text-xs text-slate-500 leading-relaxed">
+            Auto-synced from GitHub repos & JSON endpoints with local caching.
+          </p>
+        </div>
+        <p class="mt-3 text-center text-[11px] font-medium text-slate-400">VIP Tech Creations</p>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="flex-1 flex flex-col lg:pl-64 min-w-0">
+
+      <!-- Sticky Top Header -->
+      <header class="sticky top-0 z-20 h-16 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+        <div class="flex items-center gap-2.5 lg:hidden">
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-brand-700 to-brand-500 text-white flex items-center justify-center shadow-sm">
+            <i data-lucide="layers" class="w-4 h-4"></i>
+          </div>
+          <span class="font-display font-extrabold text-lg text-slate-900">Mock <span class="text-brand-600">Master</span></span>
+        </div>
+
+        <div class="hidden lg:block">
+          <h2 id="desktop-page-title" class="text-lg font-bold text-slate-800">Home Dashboard</h2>
+        </div>
+
+        <div class="flex items-center gap-2.5 sm:gap-3">
+          <!-- Gold Streak Badge -->
+          <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gold-50 border border-gold-200/80 text-gold-600 shadow-sm">
+            <i data-lucide="flame" class="w-4 h-4 fill-gold-500 text-gold-500"></i>
+            <span class="text-xs sm:text-sm font-bold"><span id="streak-count">0</span> Days</span>
+          </div>
+
+          <!-- Live Sync Status Button -->
+          <button onclick="syncAllSources(true)" id="header-sync-btn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-brand-50 hover:bg-brand-100 border border-brand-200/70 text-brand-700 text-xs sm:text-sm font-semibold transition-colors">
+            <span id="header-sync-dot" class="w-2 h-2 rounded-full bg-gold-500"></span>
+            <span id="header-sync-text" class="hidden sm:inline">Sync Now</span>
+            <span class="sm:hidden">Sync</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Viewport Area -->
+      <main class="flex-1 p-4 sm:p-6 lg:p-8 pb-24 lg:pb-10 max-w-6xl w-full mx-auto">
+
+        <!-- =====================================================
+             TAB 1: HOME DASHBOARD
+             ===================================================== -->
+        <section id="tab-home" class="space-y-6">
+
+          <!-- Hero Card: Today's Daily Challenge -->
+          <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-700 via-brand-600 to-indigo-700 text-white p-6 sm:p-8 shadow-xl shadow-brand-700/15">
+            <div class="absolute -top-12 -right-12 w-48 h-48 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
+            <div class="absolute -bottom-16 left-1/3 w-56 h-56 rounded-full bg-gold-500/20 blur-3xl pointer-events-none"></div>
+
+            <div class="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+              <div class="space-y-3 max-w-xl">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 text-xs font-semibold text-blue-50">
+                  <span class="w-2 h-2 rounded-full bg-gold-400 animate-pulse"></span>
+                  Date-Seeded Daily Mock • 5 Attempts / Day
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+                  Today's Daily Challenge
+                </h1>
+                <p class="text-sm sm:text-base text-blue-100 leading-relaxed">
+                  Real questions pulled live from your connected Master repositories. Attempt in SSC CBT mode with bilingual support & KaTeX equations.
+                </p>
+                <div class="pt-1 flex flex-wrap items-center gap-3">
+                  <button id="hero-daily-btn" onclick="openInstructions('daily')" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white text-brand-700 hover:bg-blue-50 font-bold text-sm shadow-lg shadow-slate-900/10 transition-all active:scale-95">
+                    <i data-lucide="play" class="w-4 h-4 fill-brand-700"></i>
+                    Start Daily Test
+                  </button>
+                  <span id="hero-daily-meta" class="text-xs font-medium text-blue-100 flex items-center gap-1.5">
+                    <i data-lucide="help-circle" class="w-4 h-4"></i>
+                    25 Qs • 20 Min • +2 / -0.5
+                  </span>
+                </div>
+              </div>
+
+              <!-- Midnight Countdown Widget -->
+              <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 sm:p-5 min-w-[220px] text-center">
+                <p class="text-[11px] uppercase tracking-wider font-semibold text-blue-100 mb-2">Next Daily Test Unlocks In</p>
+                <div id="midnight-countdown" class="font-display text-2xl sm:text-3xl font-extrabold tracking-wider tabular-nums text-white">
+                  00:00:00
+                </div>
+                <p id="hero-daily-attempts" class="text-[11px] text-blue-200 mt-1.5 font-semibold">5 / 5 Attempts Left Today</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Performance Overview Cards -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-slate-500">Tests Taken</span>
+                <div class="w-8 h-8 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center">
+                  <i data-lucide="file-check-2" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <p id="stat-tests-taken" class="text-xl sm:text-2xl font-extrabold text-slate-900">0</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-slate-500">Avg Accuracy</span>
+                <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                  <i data-lucide="target" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <p id="stat-avg-accuracy" class="text-xl sm:text-2xl font-extrabold text-slate-900">--%</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-slate-500">Best Score</span>
+                <div class="w-8 h-8 rounded-lg bg-gold-50 text-gold-600 flex items-center justify-center">
+                  <i data-lucide="trophy" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <p id="stat-best-score" class="text-xl sm:text-2xl font-extrabold text-slate-900">--</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-slate-500">Loaded Bank</span>
+                <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                  <i data-lucide="database" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <p id="stat-loaded-qs" class="text-xl sm:text-2xl font-extrabold text-slate-900">0 Qs</p>
+            </div>
+          </div>
+
+          <!-- Test Modes Grid -->
+          <div>
+            <div class="flex items-center justify-between mb-3.5">
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">Scheduled Mock Modes</h3>
+              <span class="text-xs font-semibold text-slate-400">Seeded Randomization</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <!-- Daily Test Card -->
+              <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md hover:border-brand-200 transition-all flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-3">
+                    <div class="w-11 h-11 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
+                      <i data-lucide="zap" class="w-5 h-5"></i>
+                    </div>
+                    <span id="badge-daily-attempts" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-brand-50 text-brand-700">5/5 Left</span>
+                  </div>
+                  <h4 class="text-lg font-bold text-slate-900">Daily Test</h4>
+                  <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                    5 attempts per day. Resets automatically at midnight (12:00 AM).
+                  </p>
+                  <div class="mt-4 flex flex-wrap gap-2 text-xs font-semibold text-slate-600">
+                    <span id="card-daily-qs" class="px-2.5 py-1 rounded-lg bg-slate-100">25 Questions</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-slate-100">20 Mins</span>
+                  </div>
+                </div>
+                <button id="btn-daily" onclick="openInstructions('daily')" class="mt-5 w-full py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold transition-colors flex items-center justify-center gap-2">
+                  Start Daily Test
+                  <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+              </div>
+
+              <!-- Weekly Test Card -->
+              <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md hover:border-indigo-200 transition-all flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-3">
+                    <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                      <i data-lucide="calendar-clock" class="w-5 h-5"></i>
+                    </div>
+                    <span id="badge-weekly-attempts" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700">3/3 Left</span>
+                  </div>
+                  <h4 class="text-lg font-bold text-slate-900">Weekly Test</h4>
+                  <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                    3 attempts per week. Unlocks fresh every Sunday at 12:00 AM.
+                  </p>
+                  <div class="mt-4 flex flex-wrap gap-2 text-xs font-semibold text-slate-600">
+                    <span id="card-weekly-qs" class="px-2.5 py-1 rounded-lg bg-slate-100">50 Questions</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-slate-100">40 Mins</span>
+                  </div>
+                </div>
+                <button id="btn-weekly" onclick="openInstructions('weekly')" class="mt-5 w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition-colors flex items-center justify-center gap-2">
+                  Start Weekly Test
+                  <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+              </div>
+
+              <!-- Monthly Mega Mock Card -->
+              <div class="bg-white rounded-2xl p-5 border border-gold-200/90 shadow-sm hover:shadow-md transition-all flex flex-col justify-between relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-24 h-24 bg-gold-50 rounded-bl-full -z-0"></div>
+                <div class="relative z-10">
+                  <div class="flex items-center justify-between mb-3">
+                    <div class="w-11 h-11 rounded-xl bg-gold-100 text-gold-600 flex items-center justify-center">
+                      <i data-lucide="crown" class="w-5 h-5"></i>
+                    </div>
+                    <span id="badge-monthly-attempts" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-gold-100 text-gold-600">2/2 Left</span>
+                  </div>
+                  <h4 class="text-lg font-bold text-slate-900">Monthly Mega Mock</h4>
+                  <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                    2 attempts per month. Full-length SSC CBT exam resets on 1st of every month.
+                  </p>
+                  <div class="mt-4 flex flex-wrap gap-2 text-xs font-semibold text-slate-600">
+                    <span id="card-monthly-qs" class="px-2.5 py-1 rounded-lg bg-slate-100">100 Questions</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-slate-100">60 Mins</span>
+                  </div>
+                </div>
+                <button id="btn-monthly" onclick="openInstructions('monthly')" class="relative z-10 mt-5 w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 hover:from-gold-600 hover:to-amber-700 text-white text-sm font-bold transition-all flex items-center justify-center gap-2 shadow-sm">
+                  Start Mega Mock
+                  <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Chapter / Custom Practice Filter -->
+          <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+              <div>
+                <h3 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+                  <i data-lucide="sliders-horizontal" class="w-5 h-5 text-brand-600"></i>
+                  Quick Chapter / Custom Practice
+                </h3>
+                <p class="text-xs text-slate-500 mt-0.5">Filter loaded questions by chapter or subject for targeted practice</p>
+              </div>
+              <span id="chapter-count-badge" class="text-xs font-bold text-brand-700 bg-brand-50 px-3 py-1 rounded-full self-start sm:self-auto">
+                0 Chapters Available
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="sm:col-span-2">
+                <select id="custom-chapter-select" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500">
+                  <option value="ALL">All Loaded Chapters (Mixed Practice)</option>
+                </select>
+              </div>
+              <button onclick="openInstructions('custom')" class="w-full py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold transition-colors flex items-center justify-center gap-2 shadow-sm">
+                <i data-lucide="play-circle" class="w-4 h-4"></i>
+                Start Chapter Test
+              </button>
+            </div>
+          </div>
+
+          <!-- Connected Master Apps Status Strip -->
+          <div>
+            <div class="flex items-center justify-between mb-3.5">
+              <div>
+                <h3 class="text-base sm:text-lg font-bold text-slate-900">Connected Master Apps</h3>
+                <p class="text-xs text-slate-500">Live GitHub folder & JSON data sources</p>
+              </div>
+              <button onclick="switchTab('sync')" class="text-xs font-bold text-brand-600 hover:text-brand-700 flex items-center gap-1">
+                Manage Sources
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <div id="connected-apps-strip" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+
+        </section>
+
+        <!-- =====================================================
+             TAB 2: DATA SYNC (GITHUB & JSON MANAGER)
+             ===================================================== -->
+        <section id="tab-sync" class="hidden space-y-6">
+          <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-5 border-b border-slate-100">
+              <div>
+                <h2 class="text-xl font-extrabold text-slate-900">Data Sync (GitHub & JSON)</h2>
+                <p class="text-sm text-slate-500 mt-1">
+                  Paste any GitHub folder URL (<code class="text-xs bg-slate-100 px-1.5 py-0.5 rounded">.../tree/main/data/...</code>) or direct <code class="text-xs bg-slate-100 px-1.5 py-0.5 rounded">.json</code> link.
+                </p>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <button onclick="saveAndSyncAll()" id="sync-all-btn" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-sm transition-colors">
+                  <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                  Save & Sync All
+                </button>
+              </div>
+            </div>
+
+            <!-- Live Sync Summary Banner -->
+            <div id="sync-status-banner" class="mt-5 p-4 rounded-2xl bg-brand-50/70 border border-brand-200/70 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center">
+                  <i data-lucide="cloud-download" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <p id="sync-banner-title" class="text-sm font-bold text-slate-900">Ready to Sync</p>
+                  <p id="sync-banner-sub" class="text-xs text-slate-600">Cached locally to avoid GitHub API rate limits.</p>
+                </div>
+              </div>
+              <span id="sync-last-updated" class="text-xs font-semibold text-brand-700 bg-white px-3 py-1 rounded-full border border-brand-200">
+                Not synced yet
+              </span>
+            </div>
+
+            <!-- Source Inputs List -->
+            <div id="json-manager-list" class="mt-6 space-y-4">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             TAB 3: HISTORY & ANALYTICS
+             ===================================================== -->
+        <section id="tab-history" class="hidden space-y-6">
+          <div class="bg-white rounded-3xl p-5 sm:p-8 border border-slate-200/80 shadow-sm">
+            <div class="flex items-center justify-between mb-6">
+              <div>
+                <h2 class="text-xl font-extrabold text-slate-900">Test History & Analytics</h2>
+                <p class="text-sm text-slate-500 mt-0.5">Your completed Daily, Weekly, Monthly & Chapter mocks</p>
+              </div>
+              <button id="clear-history-btn" onclick="clearHistory()" class="hidden text-xs font-bold text-rose-600 hover:text-rose-700 px-3 py-1.5 rounded-lg bg-rose-50">
+                Clear Logs
+              </button>
+            </div>
+
+            <div id="history-container">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 px-4 py-2 flex items-center justify-around">
+      <button onclick="switchTab('home')" data-nav="home" class="mobile-nav-btn flex flex-col items-center gap-1 px-4 py-1.5 rounded-xl text-brand-600">
+        <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+        <span class="text-[11px] font-bold">Home</span>
+      </button>
+      <button onclick="switchTab('sync')" data-nav="sync" class="mobile-nav-btn flex flex-col items-center gap-1 px-4 py-1.5 rounded-xl text-slate-500">
+        <i data-lucide="database" class="w-5 h-5"></i>
+        <span class="text-[11px] font-semibold">Data Sync</span>
+      </button>
+      <button onclick="switchTab('history')" data-nav="history" class="mobile-nav-btn flex flex-col items-center gap-1 px-4 py-1.5 rounded-xl text-slate-500">
+        <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+        <span class="text-[11px] font-semibold">History</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- =========================================================
+       3. PRE-TEST INSTRUCTIONS MODAL
+       ========================================================= -->
+  <div id="instructions-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-200">
+      <div class="flex items-start justify-between gap-4 pb-4 border-b border-slate-100">
+        <div>
+          <span id="inst-badge" class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-brand-50 text-brand-700 mb-1.5">SSC CBT Mode</span>
+          <h3 id="inst-title" class="text-xl font-extrabold text-slate-900">Daily Test Instructions</h3>
+        </div>
+        <button onclick="closeInstructions()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3 my-5">
+        <div class="rounded-2xl bg-slate-50 p-3 text-center border border-slate-100">
+          <p class="text-[11px] font-semibold text-slate-500">Questions</p>
+          <p id="inst-qs" class="text-lg font-extrabold text-slate-900 mt-0.5">25</p>
+        </div>
+        <div class="rounded-2xl bg-slate-50 p-3 text-center border border-slate-100">
+          <p class="text-[11px] font-semibold text-slate-500">Duration</p>
+          <p id="inst-time" class="text-lg font-extrabold text-slate-900 mt-0.5">20 Min</p>
+        </div>
+        <div class="rounded-2xl bg-slate-50 p-3 text-center border border-slate-100">
+          <p class="text-[11px] font-semibold text-slate-500">Marking</p>
+          <p class="text-lg font-extrabold text-emerald-600 mt-0.5">+2 / -0.5</p>
+        </div>
+      </div>
+
+      <ul class="space-y-2 text-xs sm:text-sm text-slate-600 mb-5">
+        <li class="flex items-start gap-2">
+          <i data-lucide="check-circle-2" class="w-4 h-4 text-brand-600 shrink-0 mt-0.5"></i>
+          <span>Each correct answer awards <strong>+2 marks</strong>; wrong answers deduct <strong>0.5 marks</strong>.</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <i data-lucide="check-circle-2" class="w-4 h-4 text-brand-600 shrink-0 mt-0.5"></i>
+          <span>Switch between <strong>English & Hindi</strong> anytime during the exam.</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <i data-lucide="check-circle-2" class="w-4 h-4 text-brand-600 shrink-0 mt-0.5"></i>
+          <span>Detailed solutions & <strong>Shortcut Tricks</strong> unlock right after submission.</span>
+        </li>
+      </ul>
+
+      <div class="mb-6">
+        <label class="block text-xs font-bold text-slate-700 mb-2">Default Exam Language</label>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="selectDefaultLang('en')" id="inst-lang-en" class="py-2.5 px-4 rounded-xl border-2 border-brand-600 bg-brand-50 text-brand-700 text-sm font-bold transition-all">
+            English
+          </button>
+          <button type="button" onclick="selectDefaultLang('hi')" id="inst-lang-hi" class="py-2.5 px-4 rounded-xl border-2 border-slate-200 bg-white text-slate-600 text-sm font-bold hover:border-slate-300 transition-all">
+            हिन्दी (Hindi)
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button onclick="closeInstructions()" class="flex-1 py-3 rounded-xl border border-slate-200 text-slate-600 font-bold text-sm hover:bg-slate-50 transition-colors">
+          Cancel
+        </button>
+        <button onclick="launchCBT()" class="flex-[2] py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-lg shadow-brand-600/20 transition-all flex items-center justify-center gap-2">
+          Start Test Now
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       4. REAL SSC-STYLE CBT EXAM INTERFACE
+       ========================================================= -->
+  <div id="cbt-screen" class="fixed inset-0 z-50 hidden flex-col bg-slate-50">
+
+    <!-- CBT Top Bar -->
+    <header class="h-16 bg-white border-b border-slate-200 px-3 sm:px-6 flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-brand-600 text-white flex items-center justify-center shrink-0">
+          <i data-lucide="monitor" class="w-4 h-4"></i>
+        </div>
+        <div class="truncate">
+          <h2 id="cbt-test-title" class="text-sm sm:text-base font-extrabold text-slate-900 truncate">Daily Test</h2>
+          <p id="cbt-test-subtitle" class="text-[11px] text-slate-500 hidden sm:block">SSC CBT Mode</p>
+        </div>
+      </div>
+
+      <!-- Live Countdown Timer -->
+      <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 text-white font-mono text-sm sm:text-base font-bold shadow-sm">
+        <i data-lucide="clock" class="w-4 h-4 text-gold-400"></i>
+        <span id="cbt-timer">20:00</span>
+      </div>
+
+      <!-- Right Actions -->
+      <div class="flex items-center gap-2">
+        <button onclick="toggleCbtLanguage()" class="px-2.5 sm:px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700 flex items-center gap-1.5 transition-colors">
+          <i data-lucide="languages" class="w-4 h-4 text-brand-600"></i>
+          <span id="cbt-lang-label">EN</span>
+        </button>
+
+        <button onclick="toggleMobilePalette()" class="lg:hidden p-2 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50">
+          <i data-lucide="grid" class="w-5 h-5"></i>
+        </button>
+
+        <button onclick="openSubmitConfirm()" class="px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition-colors">
+          Submit
+        </button>
+      </div>
+    </header>
+
+    <!-- CBT Main Body -->
+    <div class="flex-1 flex min-h-0 overflow-hidden relative">
+
+      <!-- Left: Question Area -->
+      <div class="flex-1 flex flex-col min-w-0 overflow-y-auto p-4 sm:p-6">
+        <div id="cbt-question-card" class="max-w-3xl w-full mx-auto bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 sm:p-7 flex-1 flex flex-col">
+
+          <!-- Question Meta Header -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="cbt-q-badge" class="px-3 py-1 rounded-lg bg-brand-50 text-brand-700 text-xs font-extrabold">Question 1 / 25</span>
+              <span id="cbt-q-chapter" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-semibold">Chapter</span>
+              <span id="cbt-q-exam" class="hidden px-2.5 py-1 rounded-lg bg-gold-50 text-gold-600 border border-gold-200/60 text-xs font-bold">Exam</span>
+            </div>
+            <div class="flex items-center gap-2 text-xs font-bold">
+              <span class="text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg">+2.0</span>
+              <span class="text-rose-600 bg-rose-50 px-2.5 py-1 rounded-lg">-0.5</span>
+            </div>
+          </div>
+
+          <!-- Question Text -->
+          <div class="my-5 sm:my-6">
+            <div id="cbt-question-text" class="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed whitespace-pre-line">
+              Loading question...
+            </div>
+          </div>
+
+          <!-- Options Container -->
+          <div id="cbt-options-container" class="space-y-3 mt-auto">
+            <!-- Rendered via JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Question Palette Drawer / Sidebar -->
+      <aside id="cbt-palette-drawer" class="fixed inset-y-0 right-0 z-40 w-80 bg-white border-l border-slate-200 flex flex-col transform translate-x-full lg:translate-x-0 lg:static transition-transform duration-300 shadow-2xl lg:shadow-none">
+        <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+          <h3 class="text-sm font-extrabold text-slate-900">Question Palette</h3>
+          <button onclick="toggleMobilePalette()" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Status Legend -->
+        <div class="p-4 bg-slate-50 border-b border-slate-100 grid grid-cols-2 gap-2.5 text-xs font-semibold">
+          <div class="flex items-center gap-2">
+            <span id="count-answered" class="w-6 h-6 rounded-lg bg-emerald-500 text-white flex items-center justify-center font-bold text-[11px]">0</span>
+            <span class="text-slate-600">Answered</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="count-not-answered" class="w-6 h-6 rounded-lg bg-rose-500 text-white flex items-center justify-center font-bold text-[11px]">1</span>
+            <span class="text-slate-600">Not Answered</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="count-marked" class="w-6 h-6 rounded-lg bg-purple-600 text-white flex items-center justify-center font-bold text-[11px]">0</span>
+            <span class="text-slate-600">Marked</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="count-not-visited" class="w-6 h-6 rounded-lg bg-slate-200 text-slate-700 flex items-center justify-center font-bold text-[11px]">0</span>
+            <span class="text-slate-600">Not Visited</span>
+          </div>
+        </div>
+
+        <!-- Numbered Grid -->
+        <div class="flex-1 overflow-y-auto p-4">
+          <div id="palette-grid" class="grid grid-cols-5 gap-2"></div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- CBT Bottom Action Bar -->
+    <footer class="bg-white border-t border-slate-200 px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2">
+        <button onclick="markForReviewAndNext()" class="px-3 sm:px-4 py-2.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 text-xs sm:text-sm font-bold transition-colors">
+          Mark for Review
+        </button>
+        <button onclick="clearResponse()" class="px-3 sm:px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition-colors">
+          Clear Response
+        </button>
+      </div>
+
+      <button onclick="saveAndNext()" class="px-5 sm:px-7 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold shadow-md shadow-brand-600/20 transition-all flex items-center gap-2">
+        Save & Next
+        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+      </button>
+    </footer>
+  </div>
+
+  <!-- =========================================================
+       5. SUBMIT CONFIRMATION MODAL
+       ========================================================= -->
+  <div id="submit-confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 text-center">
+      <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-4">
+        <i data-lucide="send" class="w-6 h-6"></i>
+      </div>
+      <h3 class="text-lg font-extrabold text-slate-900">Submit Mock Test?</h3>
+      <p id="submit-summary-text" class="text-sm text-slate-500 mt-1.5">
+        You have answered 0 out of 25 questions.
+      </p>
+      <div class="mt-6 flex items-center gap-3">
+        <button onclick="closeSubmitConfirm()" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-bold text-sm hover:bg-slate-50">
+          Resume
+        </button>
+        <button onclick="finishAndShowResult()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm">
+          Submit Now
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       6. DETAILED RESULT & SOLUTION ANALYSIS SCREEN
+       ========================================================= -->
+  <div id="result-screen" class="fixed inset-0 z-50 hidden flex-col bg-slate-50 overflow-y-auto">
+    <!-- Top Bar -->
+    <header class="sticky top-0 z-20 h-16 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between shrink-0">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-brand-600 text-white flex items-center justify-center">
+          <i data-lucide="award" class="w-4 h-4"></i>
+        </div>
+        <h2 id="res-header-title" class="text-base sm:text-lg font-extrabold text-slate-900">Result & Solution Analysis</h2>
+      </div>
+      <button onclick="returnToDashboard()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold transition-colors flex items-center gap-1.5">
+        <i data-lucide="home" class="w-4 h-4"></i>
+        Dashboard
+      </button>
+    </header>
+
+    <div class="max-w-4xl w-full mx-auto p-4 sm:p-6 space-y-6 pb-12">
+      <!-- Summary Scorecard -->
+      <div class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-slate-100">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-gold-50 text-gold-600 mb-1.5">Scorecard</span>
+            <h3 id="res-test-title" class="text-2xl font-extrabold text-slate-900">Daily Test Completed</h3>
+            <p id="res-time-taken" class="text-xs sm:text-sm text-slate-500 mt-1">Time Taken: 00m 00s</p>
+          </div>
+          <div class="bg-brand-50 border border-brand-200/80 rounded-2xl px-6 py-4 text-center">
+            <p class="text-xs font-bold text-brand-700 uppercase tracking-wider">Final Score</p>
+            <p id="res-score" class="text-3xl font-extrabold text-brand-700 mt-0.5">0 / 50</p>
+          </div>
+        </div>
+
+        <!-- Breakdown Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6">
+          <div class="rounded-2xl bg-emerald-50 border border-emerald-100 p-4 text-center">
+            <p class="text-xs font-semibold text-emerald-700">Correct (+2)</p>
+            <p id="res-correct" class="text-2xl font-extrabold text-emerald-700 mt-1">0</p>
+          </div>
+          <div class="rounded-2xl bg-rose-50 border border-rose-100 p-4 text-center">
+            <p class="text-xs font-semibold text-rose-700">Wrong (-0.5)</p>
+            <p id="res-wrong" class="text-2xl font-extrabold text-rose-700 mt-1">0</p>
+          </div>
+          <div class="rounded-2xl bg-slate-100 border border-slate-200 p-4 text-center">
+            <p class="text-xs font-semibold text-slate-600">Skipped</p>
+            <p id="res-skipped" class="text-2xl font-extrabold text-slate-700 mt-1">0</p>
+          </div>
+          <div class="rounded-2xl bg-indigo-50 border border-indigo-100 p-4 text-center">
+            <p class="text-xs font-semibold text-indigo-700">Accuracy</p>
+            <p id="res-accuracy" class="text-2xl font-extrabold text-indigo-700 mt-1">0%</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Review Filters -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h3 class="text-lg font-extrabold text-slate-900">Question-by-Question Review</h3>
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+          <button onclick="filterReview('all', this)" class="rev-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-brand-600 text-white">All</button>
+          <button onclick="filterReview('correct', this)" class="rev-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50">Correct</button>
+          <button onclick="filterReview('wrong', this)" class="rev-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50">Wrong</button>
+          <button onclick="filterReview('skipped', this)" class="rev-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50">Skipped</button>
+        </div>
+      </div>
+
+      <!-- Review Cards Container -->
+      <div id="review-cards-container" class="space-y-4">
+        <!-- Populated via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       7. TOAST NOTIFICATION
+       ========================================================= -->
+  <div id="toast" class="fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-sm font-semibold max-w-sm">
+      <i data-lucide="info" class="w-4 h-4 text-gold-400 shrink-0"></i>
+      <span id="toast-message">Notification</span>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       JAVASCRIPT APPLICATION LOGIC
+       ========================================================= -->
+  <script>
+    // ---------------------------------------------------------
+    // 1. MASTER APPS CONFIGURATION (Math Master Pre-Connected)
+    // ---------------------------------------------------------
+    const DEFAULT_MATH_URL = 'https://github.com/viptechcreations/Math-master/tree/main/data/selection-vod-1';
+
+    const MASTER_APPS = [
+      { id: 'math', name: 'Math Master', icon: 'calculator', color: 'text-indigo-600 bg-indigo-50', defaultUrl: DEFAULT_MATH_URL, placeholder: DEFAULT_MATH_URL },
+      { id: 'gs', name: 'GS Master', icon: 'globe', color: 'text-blue-600 bg-blue-50', defaultUrl: '', placeholder: 'https://github.com/viptechcreations/GS-Master/tree/main/data' },
+      { id: 'vocab', name: 'Vocab Master', icon: 'book-open', color: 'text-amber-600 bg-amber-50', defaultUrl: '', placeholder: 'https://username.github.io/vocab-master/data.json' },
+      { id: 'english', name: 'English Master', icon: 'pen-tool', color: 'text-emerald-600 bg-emerald-50', defaultUrl: '', placeholder: 'https://github.com/username/english-master/tree/main/data' },
+      { id: 'reasoning', name: 'Reasoning Master', icon: 'brain', color: 'text-purple-600 bg-purple-50', defaultUrl: '', placeholder: 'https://github.com/username/reasoning-master/tree/main/data' }
+    ];
+
+    const TEST_MODES = {
+      daily: { title: 'Daily Test', targetQs: 25, durationMin: 20, maxAttempts: 5 },
+      weekly: { title: 'Weekly Test', targetQs: 50, durationMin: 40, maxAttempts: 3 },
+      monthly: { title: 'Monthly Mega Mock', targetQs: 100, durationMin: 60, maxAttempts: 2 },
+      custom: { title: 'Chapter Practice', targetQs: 25, durationMin: 20, maxAttempts: Infinity }
+    };
+
+    const STORAGE_KEYS = {
+      URLS: 'mockMaster_v2_urls',
+      CACHE: 'mockMaster_v2_cache',
+      HISTORY: 'mockMaster_v2_history',
+      STREAK: 'mockMaster_v2_streak',
+      ATTEMPTS: 'mockMaster_v2_attempts'
+    };
+
+    // ---------------------------------------------------------
+    // 2. APPLICATION STATE
+    // ---------------------------------------------------------
+    let questionBank = [];
+    let sourceMeta = {};
+    let selectedModeKey = 'daily';
+    let defaultLang = 'en';
+    let lastResultData = null;
+
+    let cbtState = {
+      active: false,
+      modeKey: 'daily',
+      title: 'Daily Test',
+      lang: 'en',
+      questions: [],
+      currentIdx: 0,
+      totalSeconds: 1200,
+      secondsLeft: 1200,
+      timerInterval: null,
+      statuses: [],
+      answers: []
+    };
+
+    // ---------------------------------------------------------
+    // 2B. ATTEMPT LIMITS & UNLOCK COUNTDOWN ENGINE
+    //     - Daily: 5 attempts / day (unlocks next day 12:00 AM)
+    //     - Weekly: 3 attempts / week (unlocks next Sunday 12:00 AM)
+    //     - Monthly: 2 attempts / month (unlocks 1st of next month 12:00 AM)
+    // ---------------------------------------------------------
+    function getPeriodKey(modeKey) {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+
+      if (modeKey === 'daily') return `D_${yyyy}-${mm}-${dd}`;
+      if (modeKey === 'monthly') return `M_${yyyy}-${mm}`;
+      if (modeKey === 'weekly') {
+        // Week starts on Sunday (00:00 local time)
+        const sunday = new Date(now);
+        sunday.setHours(0, 0, 0, 0);
+        sunday.setDate(now.getDate() - now.getDay());
+        const sy = sunday.getFullYear();
+        const sm = String(sunday.getMonth() + 1).padStart(2, '0');
+        const sd = String(sunday.getDate()).padStart(2, '0');
+        return `W_SUN_${sy}-${sm}-${sd}`;
+      }
+      return 'CUSTOM';
+    }
+
+    function getNextUnlockDate(modeKey) {
+      const now = new Date();
+      if (modeKey === 'daily') {
+        const next = new Date(now);
+        next.setHours(24, 0, 0, 0);
+        return next;
+      }
+      if (modeKey === 'weekly') {
+        // Next Sunday at 12:00 AM
+        const next = new Date(now);
+        next.setHours(0, 0, 0, 0);
+        const daysUntilSunday = 7 - now.getDay();
+        next.setDate(now.getDate() + daysUntilSunday);
+        return next;
+      }
+      if (modeKey === 'monthly') {
+        return new Date(now.getFullYear(), now.getMonth() + 1, 1, 0, 0, 0, 0);
+      }
+      return now;
+    }
+
+    function formatCountdown(ms, includeDays = true) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const d = Math.floor(totalSec / 86400);
+      const h = String(Math.floor((totalSec % 86400) / 3600)).padStart(2, '0');
+      const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+      const s = String(totalSec % 60).padStart(2, '0');
+      if (includeDays && d > 0) return `${d}d ${h}:${m}:${s}`;
+      return `${h}:${m}:${s}`;
+    }
+
+    function getAttemptsStore() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.ATTEMPTS) || '{}');
+      } catch {
+        return {};
+      }
+    }
+
+    function getUsedAttempts(modeKey) {
+      if (!TEST_MODES[modeKey] || !isFinite(TEST_MODES[modeKey].maxAttempts)) return 0;
+      const store = getAttemptsStore();
+      const pKey = getPeriodKey(modeKey);
+      return Number(store[pKey] || 0);
+    }
+
+    function getRemainingAttempts(modeKey) {
+      const max = TEST_MODES[modeKey]?.maxAttempts ?? Infinity;
+      if (!isFinite(max)) return Infinity;
+      return Math.max(0, max - getUsedAttempts(modeKey));
+    }
+
+    function isModeLocked(modeKey) {
+      return getRemainingAttempts(modeKey) <= 0;
+    }
+
+    function recordAttempt(modeKey) {
+      if (!TEST_MODES[modeKey] || !isFinite(TEST_MODES[modeKey].maxAttempts)) return;
+      const store = getAttemptsStore();
+      const pKey = getPeriodKey(modeKey);
+      store[pKey] = Number(store[pKey] || 0) + 1;
+      try {
+        localStorage.setItem(STORAGE_KEYS.ATTEMPTS, JSON.stringify(store));
+      } catch {}
+      updateAttemptLockUI();
+    }
+
+    function updateAttemptLockUI() {
+      const now = new Date();
+
+      // 1. Daily (5 attempts / day)
+      const dailyLeft = getRemainingAttempts('daily');
+      const dailyLocked = dailyLeft <= 0;
+      const dailyCd = formatCountdown(getNextUnlockDate('daily') - now, false);
+
+      const heroDailyAttempts = document.getElementById('hero-daily-attempts');
+      if (heroDailyAttempts) {
+        heroDailyAttempts.textContent = dailyLocked
+          ? `0 / 5 Attempts Left • Unlocks Tomorrow`
+          : `${dailyLeft} / 5 Attempts Left Today`;
+      }
+      const badgeDaily = document.getElementById('badge-daily-attempts');
+      if (badgeDaily) {
+        badgeDaily.textContent = dailyLocked ? `Locked` : `${dailyLeft}/5 Left`;
+        badgeDaily.className = dailyLocked
+          ? 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-50 text-rose-600'
+          : 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-brand-50 text-brand-700';
+      }
+      const heroDailyBtn = document.getElementById('hero-daily-btn');
+      if (heroDailyBtn) {
+        if (dailyLocked) {
+          heroDailyBtn.className = 'inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/20 text-white border border-white/30 font-bold text-sm cursor-not-allowed';
+          heroDailyBtn.innerHTML = `<i data-lucide="lock" class="w-4 h-4"></i> Unlocks in ${dailyCd}`;
+        } else {
+          heroDailyBtn.className = 'inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white text-brand-700 hover:bg-blue-50 font-bold text-sm shadow-lg shadow-slate-900/10 transition-all active:scale-95';
+          heroDailyBtn.innerHTML = `<i data-lucide="play" class="w-4 h-4 fill-brand-700"></i> Start Daily Test`;
+        }
+      }
+      const btnDaily = document.getElementById('btn-daily');
+      if (btnDaily) {
+        if (dailyLocked) {
+          btnDaily.className = 'mt-5 w-full py-2.5 px-4 rounded-xl bg-slate-200 text-slate-600 text-sm font-bold flex items-center justify-center gap-2 cursor-not-allowed tabular-nums';
+          btnDaily.innerHTML = `<i data-lucide="lock" class="w-4 h-4"></i> Next Day: ${dailyCd}`;
+        } else {
+          btnDaily.className = 'mt-5 w-full py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold transition-colors flex items-center justify-center gap-2';
+          btnDaily.innerHTML = `Start Daily Test <i data-lucide="arrow-right" class="w-4 h-4"></i>`;
+        }
+      }
+
+      // 2. Weekly (3 attempts / week, unlocks Sunday)
+      const weeklyLeft = getRemainingAttempts('weekly');
+      const weeklyLocked = weeklyLeft <= 0;
+      const weeklyCd = formatCountdown(getNextUnlockDate('weekly') - now, true);
+
+      const badgeWeekly = document.getElementById('badge-weekly-attempts');
+      if (badgeWeekly) {
+        badgeWeekly.textContent = weeklyLocked ? `Sun: ${weeklyCd}` : `${weeklyLeft}/3 Left`;
+        badgeWeekly.className = weeklyLocked
+          ? 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-50 text-rose-600 tabular-nums'
+          : 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700';
+      }
+      const btnWeekly = document.getElementById('btn-weekly');
+      if (btnWeekly) {
+        if (weeklyLocked) {
+          btnWeekly.className = 'mt-5 w-full py-2.5 px-4 rounded-xl bg-slate-200 text-slate-600 text-sm font-bold flex items-center justify-center gap-2 cursor-not-allowed tabular-nums';
+          btnWeekly.innerHTML = `<i data-lucide="lock" class="w-4 h-4"></i> Sunday: ${weeklyCd}`;
+        } else {
+          btnWeekly.className = 'mt-5 w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition-colors flex items-center justify-center gap-2';
+          btnWeekly.innerHTML = `Start Weekly Test <i data-lucide="arrow-right" class="w-4 h-4"></i>`;
+        }
+      }
+
+      // 3. Monthly (2 attempts / month, unlocks 1st of next month)
+      const monthlyLeft = getRemainingAttempts('monthly');
+      const monthlyLocked = monthlyLeft <= 0;
+      const monthlyCd = formatCountdown(getNextUnlockDate('monthly') - now, true);
+
+      const badgeMonthly = document.getElementById('badge-monthly-attempts');
+      if (badgeMonthly) {
+        badgeMonthly.textContent = monthlyLocked ? `Locked` : `${monthlyLeft}/2 Left`;
+        badgeMonthly.className = monthlyLocked
+          ? 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-50 text-rose-600'
+          : 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-gold-100 text-gold-600';
+      }
+      const btnMonthly = document.getElementById('btn-monthly');
+      if (btnMonthly) {
+        if (monthlyLocked) {
+          btnMonthly.className = 'relative z-10 mt-5 w-full py-2.5 px-4 rounded-xl bg-slate-200 text-slate-600 text-sm font-bold flex items-center justify-center gap-2 cursor-not-allowed tabular-nums';
+          btnMonthly.innerHTML = `<i data-lucide="lock" class="w-4 h-4"></i> Next Month: ${monthlyCd}`;
+        } else {
+          btnMonthly.className = 'relative z-10 mt-5 w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 hover:from-gold-600 hover:to-amber-700 text-white text-sm font-bold transition-all flex items-center justify-center gap-2 shadow-sm';
+          btnMonthly.innerHTML = `Start Mega Mock <i data-lucide="arrow-right" class="w-4 h-4"></i>`;
+        }
+      }
+
+      lucide.createIcons();
+    }
+
+    // ---------------------------------------------------------
+    // 3. INITIALIZATION & SPLASH SCREEN
+    // ---------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', async () => {
+      lucide.createIcons();
+      startCountdowns();
+      loadCachedData();
+      renderConnectedAppsStrip();
+      renderJsonManager();
+      renderHistory();
+      updateDashboardStats();
+      updateAttemptLockUI();
+
+      if (questionBank.length === 0) {
+        const splashStatus = document.getElementById('splash-status');
+        if (splashStatus) splashStatus.textContent = 'Syncing Math Master from GitHub...';
+        syncAllSources(false);
+      }
+
+      setTimeout(() => {
+        const splash = document.getElementById('splash-screen');
+        const appShell = document.getElementById('app-shell');
+        splash.classList.add('opacity-0', 'pointer-events-none');
+        appShell.classList.remove('opacity-0');
+        setTimeout(() => { splash.style.display = 'none'; }, 500);
+      }, 2000);
+    });
+
+    // ---------------------------------------------------------
+    // 4. KATEX MATH RENDER HELPER
+    // ---------------------------------------------------------
+    function renderMath(element) {
+      if (!element || typeof renderMathInElement !== 'function') return;
+      try {
+        renderMathInElement(element, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+            { left: '\\(', right: '\\)', display: false },
+            { left: '\\[', right: '\\]', display: true }
+          ],
+          throwOnError: false
+        });
+      } catch (e) {}
+    }
+
+    // ---------------------------------------------------------
+    // 5. LIVE GITHUB FOLDER & JSON AUTO-CONNECTOR
+    // ---------------------------------------------------------
+    function getSavedUrls() {
+      let saved = {};
+      try {
+        saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.URLS) || '{}');
+      } catch {
+        saved = {};
+      }
+      if (saved.math === undefined) {
+        saved.math = DEFAULT_MATH_URL;
+      }
+      return saved;
+    }
+
+    function saveUrlsToStorage(urlsObj) {
+      try {
+        localStorage.setItem(STORAGE_KEYS.URLS, JSON.stringify(urlsObj));
+      } catch (e) {
+        showToast('Could not save URLs to localStorage.');
+      }
+    }
+
+    function loadCachedData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.CACHE);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.questions)) {
+          questionBank = parsed.questions;
+          sourceMeta = parsed.sourceMeta || {};
+          if (parsed.lastSynced) {
+            document.getElementById('sync-last-updated').textContent = `Synced: ${parsed.lastSynced}`;
+          }
+          refreshQuestionBankUI();
+        }
+      } catch (e) {
+        console.warn('Cache load error:', e);
+      }
+    }
+
+    function saveCacheData() {
+      const nowStr = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+      const payload = {
+        questions: questionBank,
+        sourceMeta,
+        lastSynced: nowStr
+      };
+      document.getElementById('sync-last-updated').textContent = `Synced: ${nowStr}`;
+      try {
+        localStorage.setItem(STORAGE_KEYS.CACHE, JSON.stringify(payload));
+      } catch (e) {
+        showToast('Loaded in memory (localStorage quota full).');
+      }
+    }
+
+    function parseGitHubFolderUrl(url) {
+      const match = url.match(/^https?:\/\/github\.com\/([^\/]+)\/([^\/]+)\/tree\/([^\/]+)\/(.+?)\/?$/i);
+      if (!match) return null;
+      return { owner: match[1], repo: match[2], branch: match[3], path: match[4] };
+    }
+
+    function convertGitHubBlobToRaw(url) {
+      const match = url.match(/^https?:\/\/github\.com\/([^\/]+)\/([^\/]+)\/blob\/([^\/]+)\/(.+)$/i);
+      if (!match) return url;
+      return `https://raw.githubusercontent.com/${match[1]}/${match[2]}/${match[3]}/${match[4]}`;
+    }
+
+    function normalizeQuestions(rawData, sourceAppName, fileName = '') {
+      let arr = [];
+      if (Array.isArray(rawData)) {
+        arr = rawData;
+      } else if (rawData && typeof rawData === 'object') {
+        if (Array.isArray(rawData.questions)) arr = rawData.questions;
+        else if (Array.isArray(rawData.data)) arr = rawData.data;
+        else if (Array.isArray(rawData.items)) arr = rawData.items;
+        else if (Array.isArray(rawData.mcqs)) arr = rawData.mcqs;
+      }
+
+      const normalized = [];
+      arr.forEach((item, idx) => {
+        if (!item || typeof item !== 'object') return;
+
+        const q_en = String(item.q_en || item.question_en || item.question || item.q || '').trim();
+        const q_hi = String(item.q_hi || item.question_hi || item.hindi || '').trim();
+        if (!q_en && !q_hi) return;
+
+        let options = [];
+        if (Array.isArray(item.options)) {
+          options = item.options.map(o => String(o ?? '').trim());
+        } else if (item.options && typeof item.options === 'object') {
+          options = ['A', 'B', 'C', 'D'].map(k => String(item.options[k] || item.options[k.toLowerCase()] || '').trim()).filter(Boolean);
+        } else {
+          const fallbackOpts = [item.a || item.optA, item.b || item.optB, item.c || item.optC, item.d || item.optD].filter(v => v !== undefined);
+          options = fallbackOpts.map(o => String(o).trim());
+        }
+        if (options.length < 2) return;
+
+        const rawAns = item.answer !== undefined ? item.answer : (item.ans !== undefined ? item.ans : item.correct);
+        let answerIdx = 0;
+
+        if (typeof rawAns === 'number' && !isNaN(rawAns)) {
+          if (rawAns >= 0 && rawAns < options.length) answerIdx = rawAns;
+          else if (rawAns === options.length) answerIdx = options.length - 1;
+        } else if (typeof rawAns === 'string') {
+          const trimmed = rawAns.trim();
+          const upper = trimmed.toUpperCase();
+          if (['A', 'B', 'C', 'D', 'E'].includes(upper)) {
+            answerIdx = upper.charCodeAt(0) - 65;
+          } else if (/^\d+$/.test(trimmed)) {
+            const num = parseInt(trimmed, 10);
+            answerIdx = (num >= 0 && num < options.length) ? num : Math.max(0, Math.min(options.length - 1, num - 1));
+          } else {
+            const exactIdx = options.findIndex(o => o.toLowerCase() === trimmed.toLowerCase());
+            if (exactIdx !== -1) answerIdx = exactIdx;
+          }
+        }
+        if (answerIdx < 0 || answerIdx >= options.length) answerIdx = 0;
+
+        const cleanFileName = fileName.replace(/\.json$/i, '').replace(/[-_]/g, ' ');
+        const chapter = String(item.chapter || item.topic || item.category || cleanFileName || sourceAppName).trim();
+
+        normalized.push({
+          uid: `${sourceAppName}_${item.id || idx}_${Math.random().toString(36).slice(2, 6)}`,
+          source: sourceAppName,
+          category: String(item.category || sourceAppName).trim(),
+          chapter,
+          set: item.set || '',
+          exam: String(item.exam || '').trim(),
+          q_en,
+          q_hi,
+          options,
+          answerIdx,
+          solution: String(item.solution || item.explanation || '').trim(),
+          trick: String(item.trick || item.shortcut || '').trim()
+        });
+      });
+
+      return normalized;
+    }
+
+    async function fetchSourceQuestions(app, url) {
+      const cleanUrl = url.trim();
+      if (!cleanUrl) return { questions: [], files: 0, status: 'pending' };
+
+      const ghFolder = parseGitHubFolderUrl(cleanUrl);
+      if (ghFolder) {
+        const apiUrl = `https://api.github.com/repos/${ghFolder.owner}/${ghFolder.repo}/contents/${ghFolder.path}?ref=${ghFolder.branch}`;
+        const res = await fetch(apiUrl, { headers: { 'Accept': 'application/vnd.github.v3+json' } });
+
+        if (res.status === 403) {
+          throw new Error('GitHub API rate limit reached. Try again later or use cached data.');
+        }
+        if (!res.ok) {
+          throw new Error(`GitHub folder not found (HTTP ${res.status}).`);
+        }
+
+        const items = await res.json();
+        if (!Array.isArray(items)) {
+          throw new Error('Provided GitHub path is not a folder.');
+        }
+
+        const jsonFiles = items.filter(f => f.type === 'file' && f.name.toLowerCase().endsWith('.json'));
+        if (jsonFiles.length === 0) {
+          throw new Error('No .json files found in this folder.');
+        }
+
+        const allQs = [];
+        let loadedFiles = 0;
+
+        await Promise.all(jsonFiles.map(async (file) => {
+          const fallbackRaw = `https://raw.githubusercontent.com/${ghFolder.owner}/${ghFolder.repo}/${ghFolder.branch}/${ghFolder.path}/${encodeURIComponent(file.name)}`;
+          const fetchUrl = file.download_url || fallbackRaw;
+          try {
+            let fRes = await fetch(fetchUrl);
+            if (!fRes.ok && fetchUrl !== fallbackRaw) {
+              fRes = await fetch(fallbackRaw);
+            }
+            if (fRes.ok) {
+              const data = await fRes.json();
+              const norm = normalizeQuestions(data, app.name, file.name);
+              allQs.push(...norm);
+              loadedFiles++;
+            }
+          } catch (err) {
+            console.warn(`Failed to load ${file.name}:`, err);
+          }
+        }));
+
+        return { questions: allQs, files: loadedFiles, status: 'connected' };
+      } else {
+        const targetUrl = convertGitHubBlobToRaw(cleanUrl);
+        const res = await fetch(targetUrl);
+        if (!res.ok) throw new Error(`Failed to fetch JSON (HTTP ${res.status}).`);
+        const data = await res.json();
+        const fileName = targetUrl.split('/').pop() || app.name;
+        const norm = normalizeQuestions(data, app.name, fileName);
+        return { questions: norm, files: 1, status: 'connected' };
+      }
+    }
+
+    async function syncAllSources(showFeedback = true) {
+      const urls = getSavedUrls();
+      const syncBtn = document.getElementById('sync-all-btn');
+      const headerDot = document.getElementById('header-sync-dot');
+      const headerText = document.getElementById('header-sync-text');
+
+      if (syncBtn) {
+        syncBtn.disabled = true;
+        syncBtn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Syncing...`;
+      }
+      if (headerDot) headerDot.className = 'w-2 h-2 rounded-full bg-brand-500 animate-ping';
+      if (headerText) headerText.textContent = 'Syncing...';
+      lucide.createIcons();
+
+      const newBank = [];
+      const newMeta = {};
+      let anyError = null;
+
+      for (const app of MASTER_APPS) {
+        const url = (urls[app.id] || '').trim();
+        if (!url) {
+          newMeta[app.id] = { status: 'pending', count: 0, files: 0, error: '' };
+          continue;
+        }
+        try {
+          const result = await fetchSourceQuestions(app, url);
+          newBank.push(...result.questions);
+          newMeta[app.id] = { status: 'connected', count: result.questions.length, files: result.files, error: '' };
+        } catch (err) {
+          anyError = err.message;
+          newMeta[app.id] = { status: 'error', count: 0, files: 0, error: err.message };
+        }
+      }
+
+      if (newBank.length > 0 || !anyError) {
+        questionBank = newBank;
+        sourceMeta = newMeta;
+        saveCacheData();
+      } else {
+        sourceMeta = { ...sourceMeta, ...newMeta };
+      }
+
+      refreshQuestionBankUI();
+
+      if (syncBtn) {
+        syncBtn.disabled = false;
+        syncBtn.innerHTML = `<i data-lucide="refresh-cw" class="w-4 h-4"></i> Save & Sync All`;
+      }
+      if (headerText) headerText.textContent = 'Sync Now';
+      lucide.createIcons();
+
+      if (showFeedback) {
+        if (anyError && newBank.length === 0) {
+          showToast(`Sync issue: ${anyError}`);
+        } else {
+          showToast(`Synced ${questionBank.length} questions successfully!`);
+        }
+      }
+    }
+
+    function saveAndSyncAll() {
+      const urls = {};
+      MASTER_APPS.forEach(app => {
+        const inp = document.getElementById(`json-input-${app.id}`);
+        if (inp) urls[app.id] = inp.value.trim();
+      });
+      saveUrlsToStorage(urls);
+      syncAllSources(true);
+    }
+
+    function refreshQuestionBankUI() {
+      const total = questionBank.length;
+      document.getElementById('stat-loaded-qs').textContent = `${total} Qs`;
+      document.getElementById('sidebar-total-qs').textContent = `${total} Qs`;
+
+      const headerDot = document.getElementById('header-sync-dot');
+      if (headerDot) {
+        headerDot.className = total > 0 ? 'w-2 h-2 rounded-full bg-emerald-500' : 'w-2 h-2 rounded-full bg-gold-500';
+      }
+
+      const dailyCount = total > 0 ? Math.min(25, total) : 25;
+      const weeklyCount = total > 0 ? Math.min(50, total) : 50;
+      const monthlyCount = total > 0 ? Math.min(100, total) : 100;
+
+      document.getElementById('card-daily-qs').textContent = `${dailyCount} Questions`;
+      document.getElementById('card-weekly-qs').textContent = `${weeklyCount} Questions`;
+      document.getElementById('card-monthly-qs').textContent = `${monthlyCount} Questions`;
+      document.getElementById('hero-daily-meta').innerHTML = `<i data-lucide="help-circle" class="w-4 h-4"></i> ${dailyCount} Qs • 20 Min • +2 / -0.5`;
+
+      const totalFiles = Object.values(sourceMeta).reduce((acc, m) => acc + (m.files || 0), 0);
+      document.getElementById('sync-banner-title').textContent = total > 0
+        ? `${total} Questions Loaded from ${totalFiles} File${totalFiles === 1 ? '' : 's'}`
+        : 'No Questions Loaded Yet';
+
+      const chapterCounts = {};
+      questionBank.forEach(q => {
+        chapterCounts[q.chapter] = (chapterCounts[q.chapter] || 0) + 1;
+      });
+      const chapters = Object.keys(chapterCounts).sort();
+      const selectEl = document.getElementById('custom-chapter-select');
+      selectEl.innerHTML = `<option value="ALL">All Loaded Chapters (${total} Qs)</option>` +
+        chapters.map(ch => `<option value="${ch.replace(/"/g, '&quot;')}">${ch} (${chapterCounts[ch]} Qs)</option>`).join('');
+      document.getElementById('chapter-count-badge').textContent = `${chapters.length} Chapters Available`;
+
+      renderConnectedAppsStrip();
+      renderJsonManager();
+      lucide.createIcons();
+    }
+
+    function renderConnectedAppsStrip() {
+      const container = document.getElementById('connected-apps-strip');
+      container.innerHTML = MASTER_APPS.map(app => {
+        const meta = sourceMeta[app.id] || { status: 'pending', count: 0, files: 0 };
+        let dotClass = 'bg-slate-300';
+        let badgeClass = 'bg-slate-100 text-slate-600';
+        let badgeText = 'Not Connected';
+
+        if (meta.status === 'connected' && meta.count > 0) {
+          dotClass = 'bg-emerald-500';
+          badgeClass = 'bg-emerald-50 text-emerald-700';
+          badgeText = `${meta.count} Qs • ${meta.files} ${meta.files === 1 ? 'file' : 'files'}`;
+        } else if (meta.status === 'error') {
+          dotClass = 'bg-rose-500';
+          badgeClass = 'bg-rose-50 text-rose-700';
+          badgeText = 'Sync Error';
+        }
+
+        return `
+          <div onclick="switchTab('sync')" class="cursor-pointer bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm hover:border-brand-300 hover:shadow transition-all">
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-9 h-9 rounded-xl ${app.color} flex items-center justify-center">
+                <i data-lucide="${app.icon}" class="w-4 h-4"></i>
+              </div>
+              <span class="w-2.5 h-2.5 rounded-full ${dotClass}"></span>
+            </div>
+            <h4 class="text-sm font-bold text-slate-900 truncate">${app.name}</h4>
+            <span class="inline-block mt-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold ${badgeClass}">
+              ${badgeText}
+            </span>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function renderJsonManager() {
+      const urls = getSavedUrls();
+      const container = document.getElementById('json-manager-list');
+      container.innerHTML = MASTER_APPS.map(app => {
+        const val = urls[app.id] || '';
+        const meta = sourceMeta[app.id] || { status: 'pending', count: 0, files: 0, error: '' };
+
+        let statusHtml = `<span class="text-[11px] font-semibold text-slate-400">● Not Configured</span>`;
+        if (meta.status === 'connected' && meta.count > 0) {
+          statusHtml = `<span class="text-[11px] font-semibold text-emerald-600">● Connected (${meta.count} Qs, ${meta.files} files)</span>`;
+        } else if (meta.status === 'error') {
+          statusHtml = `<span class="text-[11px] font-semibold text-rose-600">● Error: ${meta.error}</span>`;
+        }
+
+        return `
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-col md:flex-row md:items-center gap-3">
+            <div class="flex items-center gap-3 md:w-56 shrink-0">
+              <div class="w-10 h-10 rounded-xl ${app.color} flex items-center justify-center shrink-0">
+                <i data-lucide="${app.icon}" class="w-5 h-5"></i>
+              </div>
+              <div class="min-w-0">
+                <h4 class="text-sm font-bold text-slate-900">${app.name}</h4>
+                <div class="truncate">${statusHtml}</div>
+              </div>
+            </div>
+
+            <div class="flex-1 flex flex-col sm:flex-row gap-2">
+              <input
+                type="url"
+                id="json-input-${app.id}"
+                value="${val}"
+                placeholder="${app.placeholder}"
+                class="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500"
+              />
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    // ---------------------------------------------------------
+    // 6. SEEDED RANDOMIZATION (DAILY / WEEKLY / MONTHLY)
+    // ---------------------------------------------------------
+    function xmur3(str) {
+      let h = 1779033703 ^ str.length;
+      for (let i = 0; i < str.length; i++) {
+        h = Math.imul(h ^ str.charCodeAt(i), 3432918353);
+        h = (h << 13) | (h >>> 19);
+      }
+      return function() {
+        h = Math.imul(h ^ (h >>> 16), 2246822507);
+        h = Math.imul(h ^ (h >>> 13), 3266489909);
+        return (h ^= h >>> 16) >>> 0;
+      };
+    }
+
+    function mulberry32(a) {
+      return function() {
+        let t = a += 0x6D2B79F5;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function seededShuffle(array, seedStr) {
+      const copy = [...array];
+      const seedGen = xmur3(seedStr);
+      const rand = mulberry32(seedGen());
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(rand() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getSeedForMode(modeKey) {
+      if (modeKey === 'custom') return `CUSTOM_${Date.now()}`;
+      // Include attempt number so each re-attempt within the allowed limit can stay fresh or consistent
+      return `${getPeriodKey(modeKey)}_ATT_${getUsedAttempts(modeKey) + 1}`;
+    }
+
+    // ---------------------------------------------------------
+    // 7. COUNTDOWNS & TAB NAVIGATION
+    // ---------------------------------------------------------
+    function startCountdowns() {
+      function updateClocks() {
+        const now = new Date();
+        const midnight = new Date(now);
+        midnight.setHours(24, 0, 0, 0);
+        const diffMs = midnight - now;
+        const hrs = String(Math.floor(diffMs / 3600000)).padStart(2, '0');
+        const mins = String(Math.floor((diffMs % 3600000) / 60000)).padStart(2, '0');
+        const secs = String(Math.floor((diffMs % 60000) / 1000)).padStart(2, '0');
+        const el = document.getElementById('midnight-countdown');
+        if (el) el.textContent = `${hrs}:${mins}:${secs}`;
+
+        updateAttemptLockUI();
+      }
+      updateClocks();
+      setInterval(updateClocks, 1000);
+    }
+
+    function switchTab(tabName) {
+      ['home', 'sync', 'history'].forEach(t => {
+        const sec = document.getElementById(`tab-${t}`);
+        if (sec) sec.classList.toggle('hidden', t !== tabName);
+      });
+
+      const titles = {
+        home: 'Home Dashboard',
+        sync: 'Data Sync (GitHub & JSON)',
+        history: 'History & Analytics'
+      };
+      document.getElementById('desktop-page-title').textContent = titles[tabName] || 'Mock Master';
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.nav === tabName;
+        btn.className = isActive
+          ? 'nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all bg-brand-50 text-brand-700'
+          : 'nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900';
+      });
+
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        const isActive = btn.dataset.nav === tabName;
+        btn.className = isActive
+          ? 'mobile-nav-btn flex flex-col items-center gap-1 px-4 py-1.5 rounded-xl text-brand-600'
+          : 'mobile-nav-btn flex flex-col items-center gap-1 px-4 py-1.5 rounded-xl text-slate-500';
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ---------------------------------------------------------
+    // 8. PRE-TEST INSTRUCTIONS & CBT LAUNCH
+    // ---------------------------------------------------------
+    function getPoolForMode(modeKey) {
+      if (modeKey === 'custom') {
+        const selectedChapter = document.getElementById('custom-chapter-select').value;
+        if (selectedChapter && selectedChapter !== 'ALL') {
+          return questionBank.filter(q => q.chapter === selectedChapter);
+        }
+      }
+      return questionBank;
+    }
+
+    function openInstructions(modeKey) {
+      // Check Attempt Limit Lock
+      if (isModeLocked(modeKey)) {
+        const cd = formatCountdown(getNextUnlockDate(modeKey) - new Date(), modeKey !== 'daily');
+        if (modeKey === 'daily') {
+          showToast(`Daily 5 attempts complete! Next test unlocks in ${cd}.`);
+        } else if (modeKey === 'weekly') {
+          showToast(`Weekly 3 attempts complete! Unlocks on Sunday in ${cd}.`);
+        } else if (modeKey === 'monthly') {
+          showToast(`Monthly 2 attempts complete! Unlocks next month in ${cd}.`);
+        }
+        return;
+      }
+
+      if (questionBank.length === 0) {
+        showToast('No questions loaded yet. Syncing from GitHub...');
+        switchTab('sync');
+        return;
+      }
+
+      selectedModeKey = modeKey;
+      const mode = TEST_MODES[modeKey];
+      const pool = getPoolForMode(modeKey);
+      if (pool.length === 0) {
+        showToast('No questions found for this selection.');
+        return;
+      }
+
+      const actualCount = Math.min(mode.targetQs, pool.length);
+      const customLabel = modeKey === 'custom'
+        ? document.getElementById('custom-chapter-select').value
+        : '';
+
+      const rem = getRemainingAttempts(modeKey);
+      const badgeEl = document.getElementById('inst-badge');
+      if (badgeEl) {
+        badgeEl.textContent = isFinite(rem)
+          ? `SSC CBT Mode • ${rem} / ${mode.maxAttempts} Attempts Left`
+          : 'SSC CBT Mode • Unlimited Practice';
+      }
+
+      document.getElementById('inst-title').textContent = modeKey === 'custom' && customLabel !== 'ALL'
+        ? `${customLabel} Practice`
+        : `${mode.title} Instructions`;
+      document.getElementById('inst-qs').textContent = actualCount;
+      document.getElementById('inst-time').textContent = `${mode.durationMin} Min`;
+
+      const modal = document.getElementById('instructions-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeInstructions() {
+      const modal = document.getElementById('instructions-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function selectDefaultLang(lang) {
+      defaultLang = lang;
+      const btnEn = document.getElementById('inst-lang-en');
+      const btnHi = document.getElementById('inst-lang-hi');
+      if (lang === 'en') {
+        btnEn.className = 'py-2.5 px-4 rounded-xl border-2 border-brand-600 bg-brand-50 text-brand-700 text-sm font-bold transition-all';
+        btnHi.className = 'py-2.5 px-4 rounded-xl border-2 border-slate-200 bg-white text-slate-600 text-sm font-bold hover:border-slate-300 transition-all';
+      } else {
+        btnHi.className = 'py-2.5 px-4 rounded-xl border-2 border-brand-600 bg-brand-50 text-brand-700 text-sm font-bold transition-all';
+        btnEn.className = 'py-2.5 px-4 rounded-xl border-2 border-slate-200 bg-white text-slate-600 text-sm font-bold hover:border-slate-300 transition-all';
+      }
+    }
+
+    function launchCBT() {
+      closeInstructions();
+      const mode = TEST_MODES[selectedModeKey];
+      const pool = getPoolForMode(selectedModeKey);
+      const seed = getSeedForMode(selectedModeKey);
+      const shuffled = seededShuffle(pool, seed);
+      const selectedQs = shuffled.slice(0, Math.min(mode.targetQs, shuffled.length));
+
+      const customCh = selectedModeKey === 'custom' ? document.getElementById('custom-chapter-select').value : '';
+      const testTitle = (selectedModeKey === 'custom' && customCh !== 'ALL') ? `${customCh} Practice` : mode.title;
+
+      cbtState = {
+        active: true,
+        modeKey: selectedModeKey,
+        title: testTitle,
+        lang: defaultLang,
+        questions: selectedQs,
+        currentIdx: 0,
+        totalSeconds: mode.durationMin * 60,
+        secondsLeft: mode.durationMin * 60,
+        timerInterval: null,
+        statuses: Array(selectedQs.length).fill('not-visited'),
+        answers: Array(selectedQs.length).fill(null)
+      };
+
+      cbtState.statuses[0] = 'not-answered';
+
+      document.getElementById('cbt-test-title').textContent = testTitle;
+      document.getElementById('cbt-test-subtitle').textContent = `${selectedQs.length} Questions • +2 / -0.5`;
+      document.getElementById('cbt-lang-label').textContent = cbtState.lang === 'en' ? 'EN' : 'हिन्दी';
+
+      const cbtScreen = document.getElementById('cbt-screen');
+      cbtScreen.classList.remove('hidden');
+      cbtScreen.classList.add('flex');
+
+      renderCbtQuestion();
+      renderPalette();
+      startCbtTimer();
+    }
+
+    function startCbtTimer() {
+      if (cbtState.timerInterval) clearInterval(cbtState.timerInterval);
+      updateTimerDisplay();
+      cbtState.timerInterval = setInterval(() => {
+        if (cbtState.secondsLeft > 0) {
+          cbtState.secondsLeft--;
+          updateTimerDisplay();
+        } else {
+          clearInterval(cbtState.timerInterval);
+          finishAndShowResult();
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const m = String(Math.floor(cbtState.secondsLeft / 60)).padStart(2, '0');
+      const s = String(cbtState.secondsLeft % 60).padStart(2, '0');
+      document.getElementById('cbt-timer').textContent = `${m}:${s}`;
+    }
+
+    function toggleCbtLanguage() {
+      cbtState.lang = cbtState.lang === 'en' ? 'hi' : 'en';
+      document.getElementById('cbt-lang-label').textContent = cbtState.lang === 'en' ? 'EN' : 'हिन्दी';
+      renderCbtQuestion();
+    }
+
+    function getQuestionText(q, lang) {
+      if (lang === 'hi') return q.q_hi || q.q_en;
+      return q.q_en || q.q_hi;
+    }
+
+    function renderCbtQuestion() {
+      const q = cbtState.questions[cbtState.currentIdx];
+      const qNum = cbtState.currentIdx + 1;
+      const total = cbtState.questions.length;
+      const isEn = cbtState.lang === 'en';
+
+      document.getElementById('cbt-q-badge').textContent = isEn ? `Question ${qNum} / ${total}` : `प्रश्न ${qNum} / ${total}`;
+      document.getElementById('cbt-q-chapter').textContent = q.chapter || q.source;
+
+      const examBadge = document.getElementById('cbt-q-exam');
+      if (q.exam) {
+        examBadge.textContent = q.exam;
+        examBadge.classList.remove('hidden');
+      } else {
+        examBadge.classList.add('hidden');
+      }
+
+      const qTextEl = document.getElementById('cbt-question-text');
+      qTextEl.textContent = getQuestionText(q, cbtState.lang);
+
+      const optionLabels = ['A', 'B', 'C', 'D', 'E'];
+      const selectedOpt = cbtState.answers[cbtState.currentIdx];
+      const container = document.getElementById('cbt-options-container');
+
+      container.innerHTML = q.options.map((optText, idx) => {
+        const isSelected = selectedOpt === idx;
+        return `
+          <button onclick="selectOption(${idx})" class="w-full text-left p-4 rounded-2xl border-2 transition-all flex items-center gap-3.5 ${
+            isSelected
+              ? 'border-brand-600 bg-brand-50/70 shadow-sm'
+              : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
+          }">
+            <span class="w-8 h-8 rounded-xl flex items-center justify-center text-sm font-extrabold shrink-0 ${
+              isSelected ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-600'
+            }">${optionLabels[idx] || idx + 1}</span>
+            <span class="text-sm sm:text-base font-medium ${isSelected ? 'text-brand-900 font-semibold' : 'text-slate-700'}"></span>
+          </button>
+        `;
+      }).join('');
+
+      const optSpans = container.querySelectorAll('button > span:last-child');
+      q.options.forEach((optText, idx) => {
+        if (optSpans[idx]) optSpans[idx].textContent = optText;
+      });
+
+      renderMath(document.getElementById('cbt-question-card'));
+    }
+
+    function selectOption(optIdx) {
+      cbtState.answers[cbtState.currentIdx] = optIdx;
+      cbtState.statuses[cbtState.currentIdx] = 'answered';
+      renderCbtQuestion();
+      renderPalette();
+    }
+
+    function clearResponse() {
+      cbtState.answers[cbtState.currentIdx] = null;
+      cbtState.statuses[cbtState.currentIdx] = 'not-answered';
+      renderCbtQuestion();
+      renderPalette();
+    }
+
+    function markForReviewAndNext() {
+      cbtState.statuses[cbtState.currentIdx] = 'marked';
+      goToNextSlot();
+    }
+
+    function saveAndNext() {
+      if (cbtState.answers[cbtState.currentIdx] !== null) {
+        cbtState.statuses[cbtState.currentIdx] = 'answered';
+      } else if (cbtState.statuses[cbtState.currentIdx] === 'not-visited') {
+        cbtState.statuses[cbtState.currentIdx] = 'not-answered';
+      }
+      goToNextSlot();
+    }
+
+    function goToNextSlot() {
+      if (cbtState.currentIdx < cbtState.questions.length - 1) {
+        jumpToQuestion(cbtState.currentIdx + 1);
+      } else {
+        renderPalette();
+        showToast('Reached the last question. Click Submit when ready.');
+      }
+    }
+
+    function jumpToQuestion(idx) {
+      cbtState.currentIdx = idx;
+      if (cbtState.statuses[idx] === 'not-visited') {
+        cbtState.statuses[idx] = 'not-answered';
+      }
+      renderCbtQuestion();
+      renderPalette();
+
+      const drawer = document.getElementById('cbt-palette-drawer');
+      if (window.innerWidth < 1024 && !drawer.classList.contains('translate-x-full')) {
+        drawer.classList.add('translate-x-full');
+      }
+    }
+
+    function renderPalette() {
+      const grid = document.getElementById('palette-grid');
+      let cAns = 0, cNotAns = 0, cMarked = 0, cNotVis = 0;
+
+      grid.innerHTML = cbtState.statuses.map((st, i) => {
+        if (st === 'answered') cAns++;
+        else if (st === 'not-answered') cNotAns++;
+        else if (st === 'marked') cMarked++;
+        else cNotVis++;
+
+        let colorClass = 'bg-slate-100 text-slate-600 border-slate-200';
+        if (st === 'answered') colorClass = 'bg-emerald-500 text-white border-emerald-600';
+        else if (st === 'not-answered') colorClass = 'bg-rose-500 text-white border-rose-600';
+        else if (st === 'marked') colorClass = 'bg-purple-600 text-white border-purple-700';
+
+        const ringClass = i === cbtState.currentIdx ? 'ring-2 ring-brand-600 ring-offset-2' : '';
+
+        return `
+          <button onclick="jumpToQuestion(${i})" class="h-10 rounded-xl border text-xs font-bold transition-all ${colorClass} ${ringClass}">
+            ${i + 1}
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('count-answered').textContent = cAns;
+      document.getElementById('count-not-answered').textContent = cNotAns;
+      document.getElementById('count-marked').textContent = cMarked;
+      document.getElementById('count-not-visited').textContent = cNotVis;
+    }
+
+    function toggleMobilePalette() {
+      document.getElementById('cbt-palette-drawer').classList.toggle('translate-x-full');
+    }
+
+    // ---------------------------------------------------------
+    // 9. SUBMIT, SCORING & DETAILED SOLUTION ANALYSIS
+    // ---------------------------------------------------------
+    function openSubmitConfirm() {
+      const answeredCount = cbtState.answers.filter(a => a !== null).length;
+      document.getElementById('submit-summary-text').textContent =
+        `You have answered ${answeredCount} out of ${cbtState.questions.length} questions.`;
+      const modal = document.getElementById('submit-confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSubmitConfirm() {
+      const modal = document.getElementById('submit-confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function finishAndShowResult() {
+      closeSubmitConfirm();
+      if (cbtState.timerInterval) clearInterval(cbtState.timerInterval);
+
+      // Record attempt for Daily / Weekly / Monthly limits
+      recordAttempt(cbtState.modeKey);
+
+      let correct = 0, wrong = 0, skipped = 0;
+      const reviewItems = cbtState.questions.map((q, idx) => {
+        const userAns = cbtState.answers[idx];
+        let outcome = 'skipped';
+        if (userAns === null) {
+          skipped++;
+        } else if (userAns === q.answerIdx) {
+          correct++;
+          outcome = 'correct';
+        } else {
+          wrong++;
+          outcome = 'wrong';
+        }
+        return { q, idx, userAns, outcome };
+      });
+
+      const totalQs = cbtState.questions.length;
+      const maxMarks = totalQs * 2;
+      const score = (correct * 2) - (wrong * 0.5);
+      const attempted = correct + wrong;
+      const accuracy = attempted > 0 ? Math.round((correct / attempted) * 100) : 0;
+
+      const elapsedSec = Math.max(1, cbtState.totalSeconds - cbtState.secondsLeft);
+      const elMin = Math.floor(elapsedSec / 60);
+      const elSec = elapsedSec % 60;
+      const timeTakenStr = `${elMin}m ${String(elSec).padStart(2, '0')}s`;
+
+      lastResultData = {
+        title: cbtState.title,
+        lang: cbtState.lang,
+        score,
+        maxMarks,
+        correct,
+        wrong,
+        skipped,
+        accuracy,
+        timeTakenStr,
+        reviewItems
+      };
+
+      const cbtScreen = document.getElementById('cbt-screen');
+      cbtScreen.classList.add('hidden');
+      cbtScreen.classList.remove('flex');
+
+      document.getElementById('res-test-title').textContent = `${cbtState.title} Completed`;
+      document.getElementById('res-time-taken').textContent = `Time Taken: ${timeTakenStr}`;
+      document.getElementById('res-score').textContent = `${score} / ${maxMarks}`;
+      document.getElementById('res-correct').textContent = correct;
+      document.getElementById('res-wrong').textContent = wrong;
+      document.getElementById('res-skipped').textContent = skipped;
+      document.getElementById('res-accuracy').textContent = `${accuracy}%`;
+
+      saveHistoryRecord({
+        title: cbtState.title,
+        date: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }),
+        score,
+        maxMarks,
+        accuracy,
+        correct,
+        wrong,
+        skipped
+      });
+      updateDailyStreak();
+
+      renderReviewList('all');
+
+      const resScreen = document.getElementById('result-screen');
+      resScreen.classList.remove('hidden');
+      resScreen.classList.add('flex');
+      resScreen.scrollTop = 0;
+    }
+
+    function filterReview(filterType, btnEl) {
+      document.querySelectorAll('.rev-filter-btn').forEach(b => {
+        b.className = 'rev-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50';
+      });
+      btnEl.className = 'rev-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-brand-600 text-white';
+      renderReviewList(filterType);
+    }
+
+    function renderReviewList(filterType) {
+      if (!lastResultData) return;
+      const container = document.getElementById('review-cards-container');
+      const items = filterType === 'all'
+        ? lastResultData.reviewItems
+        : lastResultData.reviewItems.filter(it => it.outcome === filterType);
+
+      if (items.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-8 text-center border border-slate-200 text-sm text-slate-500 font-medium">
+            No questions in this category.
+          </div>
+        `;
+        return;
+      }
+
+      const optionLabels = ['A', 'B', 'C', 'D', 'E'];
+      container.innerHTML = '';
+
+      items.forEach(({ q, idx, userAns, outcome }) => {
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-sm space-y-4';
+
+        let badgeClass = 'bg-slate-100 text-slate-600';
+        let badgeLabel = 'Skipped (0)';
+        if (outcome === 'correct') {
+          badgeClass = 'bg-emerald-50 text-emerald-700 border border-emerald-200';
+          badgeLabel = 'Correct (+2)';
+        } else if (outcome === 'wrong') {
+          badgeClass = 'bg-rose-50 text-rose-700 border border-rose-200';
+          badgeLabel = 'Wrong (-0.5)';
+        }
+
+        const headerHtml = `
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 text-xs font-extrabold">Q${idx + 1}</span>
+              <span class="text-xs font-semibold text-slate-500">${q.chapter}${q.exam ? ' • ' + q.exam : ''}</span>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${badgeClass}">${badgeLabel}</span>
+          </div>
+        `;
+
+        const qTextDiv = document.createElement('div');
+        qTextDiv.className = 'text-sm sm:text-base font-semibold text-slate-900 leading-relaxed whitespace-pre-line';
+        qTextDiv.textContent = getQuestionText(q, lastResultData.lang);
+
+        const optsDiv = document.createElement('div');
+        optsDiv.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2.5';
+
+        q.options.forEach((optText, oIdx) => {
+          let optStyle = 'border-slate-200 bg-slate-50/50 text-slate-700';
+          if (oIdx === q.answerIdx) {
+            optStyle = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold';
+          } else if (oIdx === userAns && userAns !== q.answerIdx) {
+            optStyle = 'border-rose-400 bg-rose-50 text-rose-900 font-semibold';
+          }
+
+          const optEl = document.createElement('div');
+          optEl.className = `p-3 rounded-xl border text-xs sm:text-sm flex items-start gap-2.5 ${optStyle}`;
+          const lbl = document.createElement('span');
+          lbl.className = 'font-extrabold shrink-0';
+          lbl.textContent = `${optionLabels[oIdx] || oIdx + 1}.`;
+          const txt = document.createElement('span');
+          txt.textContent = optText;
+          optEl.appendChild(lbl);
+          optEl.appendChild(txt);
+          optsDiv.appendChild(optEl);
+        });
+
+        card.innerHTML = headerHtml;
+        card.appendChild(qTextDiv);
+        card.appendChild(optsDiv);
+
+        if (q.solution) {
+          const solBox = document.createElement('div');
+          solBox.className = 'p-4 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line';
+          solBox.innerHTML = `<div class="text-[11px] font-extrabold uppercase tracking-wider text-brand-700 mb-1.5">Solution</div>`;
+          const solTxt = document.createElement('div');
+          solTxt.textContent = q.solution;
+          solBox.appendChild(solTxt);
+          card.appendChild(solBox);
+        }
+
+        if (q.trick) {
+          const trickBox = document.createElement('div');
+          trickBox.className = 'p-4 rounded-2xl bg-gold-50 border border-gold-200 text-xs sm:text-sm text-amber-950 leading-relaxed whitespace-pre-line';
+          trickBox.innerHTML = `<div class="text-[11px] font-extrabold uppercase tracking-wider text-gold-600 mb-1.5 flex items-center gap-1.5"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Shortcut / Trick</div>`;
+          const trickTxt = document.createElement('div');
+          trickTxt.textContent = q.trick;
+          trickBox.appendChild(trickTxt);
+          card.appendChild(trickBox);
+        }
+
+        container.appendChild(card);
+        renderMath(card);
+      });
+
+      lucide.createIcons();
+    }
+
+    function returnToDashboard() {
+      const resScreen = document.getElementById('result-screen');
+      resScreen.classList.add('hidden');
+      resScreen.classList.remove('flex');
+      updateDashboardStats();
+      updateAttemptLockUI();
+      renderHistory();
+      switchTab('home');
+    }
+
+    // ---------------------------------------------------------
+    // 10. HISTORY, STATS & DAILY STREAK
+    // ---------------------------------------------------------
+    function getHistory() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function saveHistoryRecord(rec) {
+      const list = getHistory();
+      list.unshift(rec);
+      try {
+        localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(list.slice(0, 30)));
+      } catch {}
+    }
+
+    function clearHistory() {
+      localStorage.removeItem(STORAGE_KEYS.HISTORY);
+      renderHistory();
+      updateDashboardStats();
+      showToast('History logs cleared.');
+    }
+
+    function updateDailyStreak() {
+      const today = new Date().toISOString().slice(0, 10);
+      let streakObj = { count: 0, lastDate: '' };
+      try {
+        streakObj = JSON.parse(localStorage.getItem(STORAGE_KEYS.STREAK) || '{"count":0,"lastDate":""}');
+      } catch {}
+
+      if (streakObj.lastDate === today) return;
+
+      const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+      if (streakObj.lastDate === yesterday) {
+        streakObj.count += 1;
+      } else {
+        streakObj.count = 1;
+      }
+      streakObj.lastDate = today;
+      localStorage.setItem(STORAGE_KEYS.STREAK, JSON.stringify(streakObj));
+    }
+
+    function updateDashboardStats() {
+      const list = getHistory();
+      document.getElementById('stat-tests-taken').textContent = list.length;
+
+      if (list.length > 0) {
+        const avgAcc = Math.round(list.reduce((sum, r) => sum + (r.accuracy || 0), 0) / list.length);
+        const best = Math.max(...list.map(r => r.score));
+        document.getElementById('stat-avg-accuracy').textContent = `${avgAcc}%`;
+        document.getElementById('stat-best-score').textContent = best;
+      } else {
+        document.getElementById('stat-avg-accuracy').textContent = '--%';
+        document.getElementById('stat-best-score').textContent = '--';
+      }
+
+      let streakCount = 0;
+      try {
+        const s = JSON.parse(localStorage.getItem(STORAGE_KEYS.STREAK) || '{"count":0}');
+        streakCount = s.count || 0;
+      } catch {}
+      document.getElementById('streak-count').textContent = streakCount;
+    }
+
+    function renderHistory() {
+      const list = getHistory();
+      const container = document.getElementById('history-container');
+      const clearBtn = document.getElementById('clear-history-btn');
+
+      if (list.length === 0) {
+        clearBtn.classList.add('hidden');
+        container.innerHTML = `
+          <div class="py-12 text-center max-w-sm mx-auto">
+            <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-4">
+              <i data-lucide="clipboard-list" class="w-8 h-8"></i>
+            </div>
+            <h3 class="text-base font-bold text-slate-800">No Mock Records Yet</h3>
+            <p class="text-sm text-slate-500 mt-1.5 leading-relaxed">
+              Complete a Daily, Weekly, Monthly, or Chapter mock to track your score and accuracy history here.
+            </p>
+            <button onclick="switchTab('home')" class="mt-5 px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold transition-colors">
+              Explore Mock Tests
+            </button>
+          </div>
+        `;
+      } else {
+        clearBtn.classList.remove('hidden');
+        container.innerHTML = `
+          <div class="space-y-3">
+            ${list.map(item => `
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="file-check" class="w-5 h-5"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <h4 class="text-sm font-bold text-slate-900 truncate">${item.title}</h4>
+                    <p class="text-xs text-slate-500">${item.date} • ${item.correct}✓ ${item.wrong}✗ ${item.skipped}—</p>
+                  </div>
+                </div>
+                <div class="text-right shrink-0">
+                  <span class="text-sm font-extrabold text-brand-700">${item.score} / ${item.maxMarks}</span>
+                  <p class="text-[11px] text-emerald-600 font-bold">${item.accuracy}% Acc</p>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+      lucide.createIcons();
+    }
+
+    // ---------------------------------------------------------
+    // 11. TOAST NOTIFICATION
+    // ---------------------------------------------------------
+    let toastTimeout;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 3000);
+    }
+  </script>
+
+  <!-- PWA Service Worker Registration -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker
+          .register('/sw.js')
+          .then(() => console.log('Mock Master SW Registered'))
+          .catch((err) => console.log('SW Error:', err));
+      });
+    }
+  </script>
+</body>
+</html>
